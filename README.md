@@ -66,6 +66,7 @@ src/
     launcherView.ts         # thin sidebar view that opens the tab
     dashboardPanel.ts       # singleton WebviewPanel
 webview-ui/                 # React + Vite
+media/                      # Activity Bar icon and Marketplace icon
 build-macos.sh              # macOS build script
 build-macos.command         # double-click launcher for the build script
 ```
@@ -110,6 +111,14 @@ Install a VSIX:
 ```bash
 code --install-extension extension-hub-0.1.0.vsix
 ```
+
+## Publishing to the Marketplace
+
+```bash
+npm run publish:marketplace
+```
+
+This requires a Marketplace publisher and a Personal Access Token. See the [publishing guide](https://github.com/congtri/extension-hub/blob/main/PUBLISHING.md) for the one-time setup, release checklist and CI instructions.
 
 ## Settings
 

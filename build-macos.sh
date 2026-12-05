@@ -160,7 +160,7 @@ if ((PACKAGE == 1)); then
   [[ -x "$VSCE" ]] || fail "vsce not found. Run: npm install"
 
   info "Packaging VSIX (vsce runs 'vscode:prepublish' to build first)..."
-  "$VSCE" package --no-dependencies --allow-missing-repository --out "$VSIX"
+  "$VSCE" package --no-dependencies --out "$VSIX"
   ok "VSIX: $VSIX"
 fi
 

@@ -3,6 +3,7 @@
 src/**
 build-macos.sh
 build-macos.command
+PUBLISHING.md
 webview-ui/**
 node_modules/**
 **/*.map

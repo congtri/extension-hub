@@ -5,6 +5,15 @@
   "version": "0.1.0",
   "publisher": "tritruong",
   "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/congtri/extension-hub.git"
+  },
+  "homepage": "https://github.com/congtri/extension-hub#readme",
+  "bugs": {
+    "url": "https://github.com/congtri/extension-hub/issues"
+  },
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -109,7 +118,8 @@
     "watch:host": "node esbuild.mjs --watch",
     "watch:webview": "vite build --config webview-ui/vite.config.ts --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p webview-ui/tsconfig.json",
-    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "package": "vsce package --no-dependencies",
+    "publish:marketplace": "vsce publish --no-dependencies",
     "build:macos": "./build-macos.sh",
     "package:macos": "./build-macos.sh --package",
     "install:macos": "./build-macos.sh --install"

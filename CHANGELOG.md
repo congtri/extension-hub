@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security check against Microsoft's extension control manifest, flagging malicious and deprecated extensions.
 - `Flagged` filter, security badges and a security section in the detail drawer.
 - Dismissible security warning banner on the dashboard when malicious extensions are installed.
+- Marketplace publishing guide, repository/homepage/bugs metadata and a 128×128 Marketplace icon.
 
 ### Fixed
 
