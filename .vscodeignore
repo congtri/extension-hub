@@ -1,0 +1,12 @@
+.vscode/**
+.vscode-test/**
+src/**
+build-macos.sh
+build-macos.command
+webview-ui/**
+node_modules/**
+**/*.map
+tsconfig.json
+esbuild.mjs
+.gitignore
+*.vsix

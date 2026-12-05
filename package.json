@@ -1,0 +1,133 @@
+{
+  "name": "extension-hub",
+  "displayName": "Extension Hub",
+  "description": "Manage every extension installed on your machine: browse, update, uninstall, and jump to them in the Extensions view.",
+  "version": "0.1.0",
+  "publisher": "tritruong",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "extensions",
+    "manager",
+    "uninstall",
+    "update"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "extensionHub",
+          "title": "Extension Hub",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "extensionHub": [
+        {
+          "id": "extensionHub.launcher",
+          "type": "webview",
+          "name": "Extension Hub"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "extensionHub.open",
+        "title": "Open dashboard",
+        "category": "Extension Hub",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "extensionHub.refresh",
+        "title": "Refresh extension list",
+        "category": "Extension Hub"
+      },
+      {
+        "command": "extensionHub.checkUpdates",
+        "title": "Check for updates",
+        "category": "Extension Hub"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "extensionHub.open"
+        },
+        {
+          "command": "extensionHub.refresh"
+        },
+        {
+          "command": "extensionHub.checkUpdates"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "extensionHub.open",
+          "when": "view == extensionHub.launcher",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Extension Hub",
+      "properties": {
+        "extensionHub.autoOpenOnActivate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the dashboard automatically when the Extension Hub icon in the Activity Bar is clicked."
+        },
+        "extensionHub.checkForUpdates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check the Marketplace for newer versions when the dashboard opens."
+        },
+        "extensionHub.checkSecurity": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check installed extensions against Microsoft's extension control manifest (known malicious and deprecated extensions)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "npm run build:host && npm run build:webview",
+    "build:host": "node esbuild.mjs",
+    "build:webview": "vite build --config webview-ui/vite.config.ts",
+    "watch": "concurrently -k -n host,webview \"npm:watch:host\" \"npm:watch:webview\"",
+    "watch:host": "node esbuild.mjs --watch",
+    "watch:webview": "vite build --config webview-ui/vite.config.ts --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p webview-ui/tsconfig.json",
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "build:macos": "./build-macos.sh",
+    "package:macos": "./build-macos.sh --package",
+    "install:macos": "./build-macos.sh --install"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@types/semver": "^7.5.8",
+    "@types/vscode": "^1.95.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vscode/vsce": "^4.1.1",
+    "concurrently": "^9.1.0",
+    "esbuild": "^0.24.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "semver": "^7.6.3",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Security check against Microsoft's extension control manifest, flagging malicious and deprecated extensions.
+- `Flagged` filter, security badges and a security section in the detail drawer.
+- Dismissible security warning banner on the dashboard when malicious extensions are installed.
+
+### Fixed
+
+- The `All` tab now counts every extension, so the list total matches the installed total instead of hiding built-ins. Built-ins are available through their own `Built-in` filter.
+- Bulk update and uninstall skip built-in extensions instead of trying to install or remove them.
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- Activity Bar icon that opens the Extension Hub tab in the editor area.
+- Extension list merging `vscode.extensions.all` with `extensions.json` to include disabled extensions.
+- Search, status filters, sorting, and a `Built-in` filter.
+- Detail drawer with description, commands, languages, dependencies, extension pack, install date and publisher.
+- Update one extension, update all, and Marketplace version checks with a 6-hour cache.
+- Uninstall one or many extensions with a confirmation dialog.
+- Reveal an extension in the built-in Extensions view for enable/disable.
+- Quick links to the Marketplace, repository and extension settings.
+- JSON export of the extension list.
+- macOS build scripts (`build-macos.sh`, `build-macos.command`) and VS Code tasks.

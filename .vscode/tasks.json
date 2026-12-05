@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "build",
+      "group": "build",
+      "problemMatcher": [],
+      "label": "npm: build"
+    },
+    {
+      "label": "build:macos",
+      "detail": "Typecheck, then build host + webview",
+      "type": "shell",
+      "command": "${workspaceFolder}/build-macos.sh",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "build:macos + VSIX",
+      "detail": "Build and package the .vsix file",
+      "type": "shell",
+      "command": "${workspaceFolder}/build-macos.sh --package",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "build:macos + install into VS Code",
+      "detail": "Build, package and install the extension into VS Code",
+      "type": "shell",
+      "command": "${workspaceFolder}/build-macos.sh --install",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "build:macos clean",
+      "detail": "Remove dist and .vsix files, then rebuild and package",
+      "type": "shell",
+      "command": "${workspaceFolder}/build-macos.sh --clean --package",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    }
+  ]
+}
