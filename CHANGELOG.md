@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Flagged` filter, security badges and a security section in the detail drawer.
 - Dismissible security warning banner on the dashboard when malicious extensions are installed.
 - Marketplace publishing guide, repository/homepage/bugs metadata and a 128×128 Marketplace icon.
+- GitHub Actions workflow that publishes on `v*` tags when the `VSCE_PAT` secret is configured.
 
 ### Fixed
 

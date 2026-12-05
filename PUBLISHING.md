@@ -64,7 +64,33 @@ Set the token as an environment variable instead of using `vsce login`:
 VSCE_PAT=<token> npm run publish:marketplace
 ```
 
-For GitHub Actions, store the token as a repository secret (for example `VSCE_PAT`) and run the same command. Never commit the token.
+Never commit the token.
+
+### GitHub Actions
+
+The repository includes [`.github/workflows/publish.yml`](.github/workflows/publish.yml). It runs on every tag that starts with `v` and can also be started manually from the **Actions** tab.
+
+One-time setup:
+
+1. Open the repository on GitHub → **Settings** → **Secrets and variables** → **Actions**.
+2. Add a repository secret named `VSCE_PAT` containing your Marketplace token.
+
+Release with a tag:
+
+```bash
+# package.json and CHANGELOG.md must already say 0.1.0
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow:
+
+- installs dependencies with `npm ci`;
+- runs the typecheck;
+- fails if the tag (`v0.1.0`) does not match the version in `package.json`;
+- runs `npx vsce publish --no-dependencies --skip-duplicate`, which builds the extension through `vscode:prepublish` before uploading.
+
+Manual runs (Actions → *Publish to VS Code Marketplace* → *Run workflow*) use the version currently in `package.json` and skip the tag check.
 
 ## First publication
 

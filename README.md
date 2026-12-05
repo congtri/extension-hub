@@ -120,6 +120,13 @@ npm run publish:marketplace
 
 This requires a Marketplace publisher and a Personal Access Token. See the [publishing guide](https://github.com/congtri/extension-hub/blob/main/PUBLISHING.md) for the one-time setup, release checklist and CI instructions.
 
+Pushing a `v*` tag triggers the GitHub Actions workflow that publishes the extension (requires the `VSCE_PAT` repository secret):
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ## Settings
 
 | Setting                           | Default | Description                                                      |
