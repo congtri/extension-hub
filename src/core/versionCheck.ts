@@ -1,32 +1,37 @@
 import * as vscode from 'vscode';
 import semver from 'semver';
+import { pickMarketplaceVersions, type MarketplaceVersions } from './marketplaceVersions';
 
-const CACHE_KEY = 'extensionHub.versionCache.v1';
+const CACHE_KEY = 'extensionHub.versionCache.v2';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const BATCH_SIZE = 20;
 const MARKETPLACE_ENDPOINT =
   'https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery';
+/**
+ * 0x10000 IncludeLatestPrereleaseAndStableVersionOnly
+ * 0x10    IncludeVersionProperties (needed to tell pre-release versions apart)
+ */
+const QUERY_FLAGS = 0x10000 | 0x10;
 
-interface CacheEntry {
-  version: string;
+interface CacheEntry extends MarketplaceVersions {
   checkedAt: number;
 }
 
 export class VersionCheckService {
   constructor(private readonly context: vscode.ExtensionContext) {}
 
-  getCached(): Map<string, string> {
+  getCached(): Map<string, MarketplaceVersions> {
     const cache = this.context.globalState.get<Record<string, CacheEntry>>(CACHE_KEY) ?? {};
-    const result = new Map<string, string>();
+    const result = new Map<string, MarketplaceVersions>();
     for (const [id, entry] of Object.entries(cache)) {
-      if (entry?.version) {
-        result.set(id, entry.version);
+      if (entry?.stable || entry?.preRelease) {
+        result.set(id, { stable: entry.stable, preRelease: entry.preRelease });
       }
     }
     return result;
   }
 
-  async check(ids: string[]): Promise<Map<string, string>> {
+  async check(ids: string[]): Promise<Map<string, MarketplaceVersions>> {
     const cache = {
       ...(this.context.globalState.get<Record<string, CacheEntry>>(CACHE_KEY) ?? {})
     };
@@ -41,27 +46,27 @@ export class VersionCheckService {
       const chunk = staleIds.slice(index, index + BATCH_SIZE);
       const found = await this.query(chunk);
       for (const id of chunk) {
-        const version = found.get(id);
-        if (version) {
-          cache[id] = { version, checkedAt: now };
+        const versions = found.get(id);
+        if (versions) {
+          cache[id] = { ...versions, checkedAt: now };
         }
       }
     }
 
     await this.context.globalState.update(CACHE_KEY, cache);
 
-    const result = new Map<string, string>();
+    const result = new Map<string, MarketplaceVersions>();
     for (const id of uniqueIds) {
       const entry = cache[id];
-      if (entry?.version) {
-        result.set(id, entry.version);
+      if (entry?.stable || entry?.preRelease) {
+        result.set(id, { stable: entry.stable, preRelease: entry.preRelease });
       }
     }
     return result;
   }
 
-  private async query(ids: string[]): Promise<Map<string, string>> {
-    const result = new Map<string, string>();
+  private async query(ids: string[]): Promise<Map<string, MarketplaceVersions>> {
+    const result = new Map<string, MarketplaceVersions>();
     if (ids.length === 0 || typeof fetch !== 'function') {
       return result;
     }
@@ -76,7 +81,7 @@ export class VersionCheckService {
           }
         ],
         assetTypes: [],
-        flags: 914
+        flags: QUERY_FLAGS
       };
 
       const response = await fetch(MARKETPLACE_ENDPOINT, {
@@ -102,9 +107,13 @@ export class VersionCheckService {
       for (const entry of entries) {
         const publisher = entry?.publisher?.publisherName;
         const name = entry?.extensionName;
-        const version = entry?.versions?.[0]?.version;
-        if (typeof publisher === 'string' && typeof name === 'string' && typeof version === 'string') {
-          result.set(`${publisher}.${name}`.toLowerCase(), version);
+        if (typeof publisher !== 'string' || typeof name !== 'string') {
+          continue;
+        }
+
+        const versions = pickMarketplaceVersions(Array.isArray(entry?.versions) ? entry.versions : []);
+        if (versions.stable || versions.preRelease) {
+          result.set(`${publisher}.${name}`.toLowerCase(), versions);
         }
       }
     } catch (error) {

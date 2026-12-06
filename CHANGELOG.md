@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `All` tab now counts every extension, so the list total matches the installed total instead of hiding built-ins. Built-ins are available through their own `Built-in` filter.
 - Bulk update and uninstall skip built-in extensions instead of trying to install or remove them.
+- Update checks respect the installed release channel: stable extensions no longer show updates to pre-release builds, and a `Pre-release` toolbar toggle hides pre-release updates.
+- Version checks now read both the latest stable and latest pre-release versions from the Marketplace instead of only the newest version.
 
 ## [0.1.0] - 2026-12-05
 

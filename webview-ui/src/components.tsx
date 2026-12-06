@@ -288,6 +288,14 @@ export function Toolbar({
           <option value="version">Version</option>
           <option value="publisher">Publisher</option>
         </select>
+        <label className="toggle" title="Show updates that point to pre-release versions">
+          <input
+            type="checkbox"
+            checked={ui.showPreReleaseUpdates}
+            onChange={(event) => onChange({ showPreReleaseUpdates: event.target.checked })}
+          />
+          Pre-release updates
+        </label>
         <span className="muted">{visibleCount} results</span>
       </div>
     </div>
@@ -683,7 +691,11 @@ function StatusBadges({ extension }: { extension: ExtensionInfo }) {
       ) : (
         <span className="badge badge-on">Enabled</span>
       )}
-      {extension.updateAvailable && <span className="badge badge-update">Update available</span>}
+      {extension.updateAvailable && (
+        <span className="badge badge-update">
+          {extension.preReleaseUpdate ? 'Pre-release update' : 'Update available'}
+        </span>
+      )}
       {extension.isBuiltin && <span className="badge badge-muted">Built-in</span>}
       {extension.isDevelopment && <span className="badge badge-muted">Dev</span>}
       {extension.isPreRelease && <span className="badge badge-muted">Pre-release</span>}

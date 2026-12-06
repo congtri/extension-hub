@@ -19,6 +19,7 @@ const STATUS_FILTERS: StatusFilter[] = [
 export interface UiState {
   query: string;
   status: StatusFilter;
+  showPreReleaseUpdates: boolean;
   sort: SortKey;
 }
 
@@ -30,6 +31,7 @@ export interface ToastState {
 const DEFAULT_UI: UiState = {
   query: '',
   status: 'all',
+  showPreReleaseUpdates: true,
   sort: 'name'
 };
 
@@ -116,9 +118,25 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  const effective = useMemo(() => {
+    if (ui.showPreReleaseUpdates) {
+      return extensions;
+    }
+    return extensions.map((extension) =>
+      extension.preReleaseUpdate
+        ? {
+            ...extension,
+            updateAvailable: false,
+            latestVersion: undefined,
+            preReleaseUpdate: undefined
+          }
+        : extension
+    );
+  }, [extensions, ui.showPreReleaseUpdates]);
+
   const visible = useMemo(() => {
     const query = ui.query.trim().toLowerCase();
-    const filtered = extensions
+    const filtered = effective
       .filter((extension) => {
         switch (ui.status) {
           case 'enabled':
@@ -165,7 +183,7 @@ export default function App() {
           return a.displayName.localeCompare(b.displayName, 'en');
       }
     });
-  }, [extensions, ui]);
+  }, [effective, ui]);
 
   const malicious = useMemo(
     () => extensions.filter((extension) => extension.security?.level === 'malicious'),
@@ -179,14 +197,14 @@ export default function App() {
 
   const counts = useMemo(
     () => ({
-      all: extensions.length,
-      enabled: extensions.filter((extension) => extension.enabled).length,
-      disabled: extensions.filter((extension) => !extension.enabled).length,
-      updates: extensions.filter((extension) => extension.updateAvailable).length,
-      builtin: extensions.filter((extension) => extension.isBuiltin).length,
-      flagged: extensions.filter((extension) => Boolean(extension.security)).length
+      all: effective.length,
+      enabled: effective.filter((extension) => extension.enabled).length,
+      disabled: effective.filter((extension) => !extension.enabled).length,
+      updates: effective.filter((extension) => extension.updateAvailable).length,
+      builtin: effective.filter((extension) => extension.isBuiltin).length,
+      flagged: effective.filter((extension) => Boolean(extension.security)).length
     }),
-    [extensions]
+    [effective]
   );
 
   const bulkIds = useMemo(
@@ -194,7 +212,7 @@ export default function App() {
     [extensions, selected]
   );
 
-  const detail = extensions.find((extension) => extension.id === detailId) ?? null;
+  const detail = effective.find((extension) => extension.id === detailId) ?? null;
 
   const run = (action: ExtensionAction, ids: string[]) => {
     if (ids.length === 0 || busy) {
@@ -264,7 +282,7 @@ export default function App() {
   const openSettings = (id: string) => postToHost({ type: 'openSettings', id });
 
   const confirmExtensions = confirmIds
-    ? extensions.filter((extension) => confirmIds.includes(extension.id))
+    ? effective.filter((extension) => confirmIds.includes(extension.id))
     : [];
 
   return (

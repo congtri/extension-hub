@@ -6,6 +6,7 @@ import * as vscode from 'vscode';
 import { ActionService } from '../core/actions';
 import { ExtensionService, summarize } from '../core/extensionService';
 import { SecurityService } from '../core/securityService';
+import { chooseLatestVersion, type MarketplaceVersions } from '../core/marketplaceVersions';
 import { isNewerVersion, VersionCheckService } from '../core/versionCheck';
 import type { HostToWebview, WebviewToHost } from '../shared/protocol';
 import type { ExtensionInfo } from '../shared/types';
@@ -13,7 +14,7 @@ import type { ExtensionInfo } from '../shared/types';
 export class DashboardPanel {
   static current: DashboardPanel | undefined;
 
-  private latest = new Map<string, string>();
+  private latest = new Map<string, MarketplaceVersions>();
   private checking = false;
   private autoChecked = false;
   private disposed = false;
@@ -182,16 +183,36 @@ export class DashboardPanel {
   }
 
   private withVersion(extension: ExtensionInfo): ExtensionInfo {
-    const latest = this.latest.get(extension.id.toLowerCase());
-    if (!latest || extension.isBuiltin) {
-      return extension.updateAvailable || extension.latestVersion
-        ? { ...extension, updateAvailable: false, latestVersion: undefined }
+    if (extension.isBuiltin) {
+      return extension.updateAvailable || extension.latestVersion || extension.preReleaseUpdate
+        ? {
+            ...extension,
+            updateAvailable: false,
+            latestVersion: undefined,
+            preReleaseUpdate: undefined
+          }
         : extension;
     }
+
+    const versions = this.latest.get(extension.id.toLowerCase());
+    const { version, preRelease } = chooseLatestVersion(versions, extension.isPreRelease);
+    if (!version) {
+      return extension.updateAvailable || extension.latestVersion || extension.preReleaseUpdate
+        ? {
+            ...extension,
+            updateAvailable: false,
+            latestVersion: undefined,
+            preReleaseUpdate: undefined
+          }
+        : extension;
+    }
+
+    const updateAvailable = isNewerVersion(version, extension.version);
     return {
       ...extension,
-      latestVersion: latest,
-      updateAvailable: isNewerVersion(latest, extension.version)
+      latestVersion: version,
+      updateAvailable,
+      preReleaseUpdate: updateAvailable && preRelease
     };
   }
 

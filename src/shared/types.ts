@@ -40,6 +40,7 @@ export interface ExtensionInfo {
   settingsQuery: string;
   latestVersion?: string;
   updateAvailable: boolean;
+  preReleaseUpdate?: boolean;
   security?: SecurityInfo;
 }
 

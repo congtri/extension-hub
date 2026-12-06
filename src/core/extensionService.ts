@@ -140,7 +140,7 @@ export class ExtensionService {
       }
     }
 
-    result.sort((a, b) => a.displayName.localeCompare(b.displayName, 'vi'));
+    result.sort((a, b) => a.displayName.localeCompare(b.displayName, 'en'));
     this.cache = result;
     return result;
   }
