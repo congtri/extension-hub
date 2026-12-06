@@ -14,10 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dismissible security warning banner on the dashboard when malicious extensions are installed.
 - Marketplace publishing guide, repository/homepage/bugs metadata and a 128×128 Marketplace icon.
 - GitHub Actions workflow that publishes on `v*` tags when the `VSCE_PAT` secret is configured.
+- `Hide built-in` toolbar toggle that removes VS Code built-ins from the list and reports how many are hidden.
 
 ### Fixed
 
-- The `All` tab now counts every extension, so the list total matches the installed total instead of hiding built-ins. Built-ins are available through their own `Built-in` filter.
+- The `All` tab now counts every extension, so the list total matches the installed total instead of hiding built-ins. Built-ins are included by default and can be hidden with the `Hide built-in` toggle.
 - Bulk update and uninstall skip built-in extensions instead of trying to install or remove them.
 - Update checks respect the installed release channel: stable extensions no longer show updates to pre-release builds, and a `Pre-release` toolbar toggle hides pre-release updates.
 - Version checks now read both the latest stable and latest pre-release versions from the Marketplace instead of only the newest version.

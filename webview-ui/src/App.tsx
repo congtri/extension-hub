@@ -4,22 +4,16 @@ import type { ExtensionAction, ExtensionInfo, Summary } from '../../src/shared/t
 import { loadUiState, onHostMessage, postToHost, saveUiState } from './bridge';
 import { ConfirmDialog, DetailDrawer, ExtensionTable, Header, SecurityBanner, Toast, Toolbar } from './components';
 
-export type StatusFilter = 'all' | 'enabled' | 'disabled' | 'updates' | 'flagged' | 'builtin';
+export type StatusFilter = 'all' | 'enabled' | 'disabled' | 'updates' | 'flagged';
 export type SortKey = 'name' | 'installed' | 'version' | 'publisher';
 
-const STATUS_FILTERS: StatusFilter[] = [
-  'all',
-  'enabled',
-  'disabled',
-  'updates',
-  'flagged',
-  'builtin'
-];
+const STATUS_FILTERS: StatusFilter[] = ['all', 'enabled', 'disabled', 'updates', 'flagged'];
 
 export interface UiState {
   query: string;
   status: StatusFilter;
   showPreReleaseUpdates: boolean;
+  hideBuiltin: boolean;
   sort: SortKey;
 }
 
@@ -32,6 +26,7 @@ const DEFAULT_UI: UiState = {
   query: '',
   status: 'all',
   showPreReleaseUpdates: true,
+  hideBuiltin: false,
   sort: 'name'
 };
 
@@ -137,6 +132,7 @@ export default function App() {
   const visible = useMemo(() => {
     const query = ui.query.trim().toLowerCase();
     const filtered = effective
+      .filter((extension) => !ui.hideBuiltin || !extension.isBuiltin)
       .filter((extension) => {
         switch (ui.status) {
           case 'enabled':
@@ -147,8 +143,6 @@ export default function App() {
             return extension.updateAvailable;
           case 'flagged':
             return Boolean(extension.security);
-          case 'builtin':
-            return extension.isBuiltin;
           default:
             return true;
         }
@@ -195,17 +189,17 @@ export default function App() {
     setBannerDismissed(false);
   }, [maliciousKey]);
 
-  const counts = useMemo(
-    () => ({
-      all: effective.length,
-      enabled: effective.filter((extension) => extension.enabled).length,
-      disabled: effective.filter((extension) => !extension.enabled).length,
-      updates: effective.filter((extension) => extension.updateAvailable).length,
+  const counts = useMemo(() => {
+    const base = effective.filter((extension) => !ui.hideBuiltin || !extension.isBuiltin);
+    return {
+      all: base.length,
+      enabled: base.filter((extension) => extension.enabled).length,
+      disabled: base.filter((extension) => !extension.enabled).length,
+      updates: base.filter((extension) => extension.updateAvailable).length,
       builtin: effective.filter((extension) => extension.isBuiltin).length,
-      flagged: effective.filter((extension) => Boolean(extension.security)).length
-    }),
-    [effective]
-  );
+      flagged: base.filter((extension) => Boolean(extension.security)).length
+    };
+  }, [effective, ui.hideBuiltin]);
 
   const bulkIds = useMemo(
     () => extensions.filter((extension) => selected.has(extension.id)).map((extension) => extension.id),

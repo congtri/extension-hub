@@ -244,8 +244,7 @@ export function Toolbar({
     { key: 'enabled', label: 'Enabled', count: counts.enabled },
     { key: 'disabled', label: 'Disabled', count: counts.disabled },
     { key: 'updates', label: 'Updates', count: counts.updates },
-    { key: 'flagged', label: 'Flagged', count: counts.flagged },
-    { key: 'builtin', label: 'Built-in', count: counts.builtin }
+    { key: 'flagged', label: 'Flagged', count: counts.flagged }
   ];
 
   return (
@@ -288,15 +287,26 @@ export function Toolbar({
           <option value="version">Version</option>
           <option value="publisher">Publisher</option>
         </select>
+        <label className="toggle" title="Hide VS Code built-in extensions from the list">
+          <input
+            type="checkbox"
+            checked={ui.hideBuiltin}
+            onChange={(event) => onChange({ hideBuiltin: event.target.checked })}
+          />
+          Hide built-in
+        </label>
         <label className="toggle" title="Show updates that point to pre-release versions">
           <input
             type="checkbox"
             checked={ui.showPreReleaseUpdates}
             onChange={(event) => onChange({ showPreReleaseUpdates: event.target.checked })}
           />
-          Pre-release updates
+          Pre-release
         </label>
-        <span className="muted">{visibleCount} results</span>
+        <span className="muted">
+          {visibleCount} results
+          {ui.hideBuiltin && counts.builtin > 0 ? ` · ${counts.builtin} built-in hidden` : ''}
+        </span>
       </div>
     </div>
   );

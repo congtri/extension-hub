@@ -5,8 +5,8 @@ Extension Hub is a VS Code extension that lets you manage **every extension inst
 ## Features
 
 - A dedicated Activity Bar icon that opens the **Extension Hub** tab in the editor area.
-- Lists all installed extensions, including currently disabled ones (read from `extensions.json`) and VS Code built-ins.
-- Search, filter by status (enabled / disabled / update available / flagged) or by `Built-in`, and sort.
+- Lists all installed extensions, including currently disabled ones (read from `extensions.json`) and VS Code built-ins. Use the `Hide built-in` toggle to hide built-ins from the list.
+- Search, filter by status (enabled / disabled / update available / flagged), hide built-ins, and sort.
 - Detailed view: description, commands, languages, dependencies, extension pack, install date, publisher.
 - **Update** one or all extensions; query the Marketplace for newer versions (cached for 6 hours). Stable installations are only compared with stable releases, and pre-release installations with the pre-release channel.
 - **Pre-release toggle**: hide updates that point to pre-release builds while keeping the extensions visible in the list.
@@ -143,3 +143,4 @@ git push origin v0.1.0
 - Built-in extensions that are disabled may not appear, because VS Code does not expose them to the extension host's extension list.
 - Update checks call the Marketplace API and cache results for 6 hours; nothing but the list of extension ids is sent.
 - Update checks keep the installed release channel: a stable extension is never offered a pre-release update, and a pre-release extension follows the pre-release channel. Use the `Pre-release` checkbox in the toolbar to hide pre-release updates completely.
+- The `Hide built-in` checkbox removes VS Code built-ins from the list and shows how many are hidden next to the result count. The setting is remembered between sessions.
